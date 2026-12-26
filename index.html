@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064e3b">
+  <title>Smart Bin | Pemantauan Awam</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f5f3;
+      color: #172e29;
+    }
+
+    header {
+      background: linear-gradient(120deg, #064e3b, #047857);
+      color: white;
+      padding: 32px 24px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    header p {
+      margin: 0;
+      color: #d1fae5;
+      line-height: 1.6;
+    }
+
+    main {
+      padding: 24px 16px;
+    }
+
+    .connection {
+      background: #fff;
+      border: 1px solid #dbe5df;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .green {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .yellow {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #dbe5df;
+      border-radius: 16px;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .main-card {
+      grid-column: span 3;
+    }
+
+    .label {
+      font-size: 15px;
+      color: #64766e;
+      margin-bottom: 15px;
+    }
+
+    .value {
+      font-size: 32px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    #fill {
+      font-size: 56px;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+
+    .track {
+      background: #e5ece8;
+      border-radius: 12px;
+      height: 22px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+
+    #bar {
+      height: 100%;
+      width: 0%;
+      background: #059669;
+      border-radius: 12px;
+      transition: width .5s, background .5s;
+    }
+
+    .details {
+      color: #64766e;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    footer {
+      text-align: center;
+      color: #64766e;
+      padding: 24px 16px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .main-card {
+        grid-column: span 2;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .value {
+        font-size: 24px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container">
+      <h1>Smart Urban Waste Bin</h1>
+      <p>Sistem Pemantauan Tong Sampah Bandar Pintar</p>
+      <p>Public Web App • Bin 01</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="connection">
+      <span id="connection" class="badge" role="status">
+        Menyambung ke Firebase...
+      </span>
+
+      <div class="details">
+        Sumber: <span id="source">--</span>
+      </div>
+
+      <div class="details">
+        Kemas kini terakhir: <span id="updated">--</span>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <section class="card main-card">
+        <div class="label">Tahap kepenuhan tong sampah</div>
+
+        <div id="fill">--%</div>
+
+        <span id="status" class="badge">MENUNGGU DATA</span>
+
+        <div class="track" role="progressbar"
+             aria-label="Tahap kepenuhan"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             id="progress">
+          <div id="bar"></div>
+        </div>
+
+        <div class="details">
+          Jarak sensor: <span id="distance">--</span>
+        </div>
+
+        <div class="details">
+          Ambang amaran: <span id="warning">--</span>
+          | Ambang penuh: <span id="full">--</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label">Suhu</div>
+        <div id="temperature" class="value">--</div>
+      </section>
+
+      <section class="card">
+        <div class="label">Kelembapan</div>
+        <div id="humidity" class="value">--</div>
+      </section>
+
+      <section class="card">
+        <div class="label">Bacaan sensor gas</div>
+        <div id="gas" class="value">--</div>
+        <div class="details">ADC (0–4095)</div>
+      </section>
+
+      <section class="card">
+        <div class="label">Status penutup</div>
+        <div id="lid" class="value">--</div>
+      </section>
+
+      <section class="card">
+        <div class
