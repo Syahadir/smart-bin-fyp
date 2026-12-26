@@ -243,4 +243,151 @@
       </section>
 
       <section class="card">
-        <div class
+       <div class="label">Sistem amaran</div>
+        <div id="alert" class="badge">--</div>
+      </section>
+
+      <section class="card">
+        <div class="label">Mod operasi</div>
+        <div id="mode" class="value">--</div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Final Year Project (FYP)<br>
+    Universiti Tun Hussein Onn Malaysia (UTHM)<br>
+    ESP32 • Firebase • GitHub Pages
+  </footer>
+
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    const show = (id, value) => $(id).textContent = value ?? "--";
+
+    const num = (v, n, unit = "") =>
+      Number.isFinite(v) ? v.toFixed(n) + unit : "--";
+
+    function badge(id, text, color = "") {
+      show(id, text);
+      $(id).className = "badge " + color;
+    }
+
+    let data = null;
+    let connected = null;
+    let failure = "";
+
+    function connectionStatus() {
+      if (failure) {
+        badge("connection", failure, "red");
+      } else if (connected === null) {
+        badge("connection", "MENYAMBUNG...", "yellow");
+      } else if (!connected) {
+        badge("connection", "FIREBASE TERPUTUS", "red");
+      } else if (!data) {
+        badge("connection", "MENUNGGU DATA ESP32", "yellow");
+      } else if (!Number.isFinite(data.updatedAt) ||
+                 Date.now() - data.updatedAt > 60000 ||
+                 data.updatedAt - Date.now() > 30000) {
+        badge("connection", "DATA TIDAK TERKINI", "yellow");
+      } else {
+        badge("connection", "DATA MASA NYATA", "green");
+      }
+    }
+
+    function render(value) {
+      data = value;
+      const d = value || {};
+      const settings = d.appliedSettings || {};
+      const valid = d.valid === true &&
+                    Number.isFinite(d.fillPercent);
+      const fill = valid ? Math.min(100, Math.max(0, d.fillPercent)) : 0;
+      const status = valid ? d.status || "--" : "TIADA BACAAN SAH";
+
+      show("fill", valid ? num(fill, 1, "%") : "--%");
+      $("bar").style.width = fill + "%";
+
+      if (valid) {
+        $("progress").setAttribute("aria-valuenow", fill);
+      } else {
+        $("progress").removeAttribute("aria-valuenow");
+      }
+
+      const color = !valid ? "" : status === "PENUH" ? "red" :
+        status === "HAMPIR PENUH" ? "yellow" : "green";
+
+      badge("status", status, color);
+
+      $("bar").style.background = color === "red" ? "#dc2626" :
+        color === "yellow" ? "#d97706" : "#059669";
+
+      show("distance", num(d.fillDistanceCm, 2, " cm"));
+      show("warning", num(settings.warningPct, 0, "%"));
+      show("full", num(settings.fullPct, 0, "%"));
+      show("temperature", d.dhtValid === true ?
+        num(d.temperatureC, 1, " °C") : "--");
+      show("humidity", d.dhtValid === true ?
+        num(d.humidityPercent, 1, "%") : "--");
+      show("gas", num(d.gasAdc, 0));
+      show("lid", d.lidStatus);
+      show("mode", settings.mode);
+
+      badge("alert",
+        d.alertActive === true ? "AKTIF" :
+        d.alertActive === false ? "TIDAK AKTIF" : "--",
+        d.alertActive === true ? "red" :
+        d.alertActive === false ? "green" : "");
+
+      show("source", d.source === "wokwi" ?
+        "Simulasi Wokwi" : d.source);
+
+      show("updated", Number.isFinite(d.updatedAt) ?
+        new Date(d.updatedAt).toLocaleString("ms-MY", {
+          timeZone: "Asia/Kuala_Lumpur"
+        }) : "--");
+
+      connectionStatus();
+    }
+
+    try {
+      const { initializeApp } = await import(
+        "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"
+      );
+
+      const { getDatabase, ref, onValue } = await import(
+        "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js"
+      );
+
+      const app = initializeApp({
+        projectId: "smart-bin-fyp-a9654",
+        databaseURL: "https://smart-bin-fyp-a9654-default-rtdb.asia-southeast1.firebasedatabase.app"
+      });
+
+      const db = getDatabase(app);
+
+      onValue(ref(db, ".info/connected"), s => {
+        connected = s.val() === true;
+        connectionStatus();
+      });
+
+      onValue(ref(db, "bins/bin01/telemetry"),
+        s => {
+          failure = "";
+          render(s.val());
+        },
+        error => {
+          failure = "GAGAL MEMBACA DATA";
+          render(null);
+          console.error(error);
+        }
+      );
+
+    } catch (error) {
+      failure = "GAGAL MENYAMBUNG KE FIREBASE";
+      console.error(error);
+    }
+
+    setInterval(connectionStatus, 1000);
+    connectionStatus();
+  </script>
+</body>
+</html>
