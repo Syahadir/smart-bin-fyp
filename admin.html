@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#064e3b">
+<title>Smart Bin | Pentadbir</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font-family:Arial,Helvetica,sans-serif;color:#18362e;background:#edf3f0;font-synthesis:none;--green:#06684e;--green-dark:#064e3b;--muted:#62776e;--line:#d9e5de;--surface:#fff;--danger:#b91c1c;--amber:#a55c0a}
+body{margin:0;min-width:300px}button,input{font:inherit}a{color:inherit}button{cursor:pointer}button:disabled,input:disabled{cursor:not-allowed;opacity:.55}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #74d6b5;outline-offset:3px}[hidden]{display:none!important}
+header{background:var(--green-dark);color:#fff}
+.top{max-width:1170px;margin:auto;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;gap:12px;align-items:center}.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#13795e;font-weight:700;font-size:15px;letter-spacing:.01em}
+.brand strong{display:block;font-size:18px}.brand small{display:block;font-size:12px;color:#c8e8dc;margin-top:4px}.nav{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}.nav a{font-size:14px;text-decoration:none;color:#d6f2e6}.nav a:hover{text-decoration:underline}.nav button{background:#ffffff12;border:1px solid #ffffff55;color:white;border-radius:8px;padding:9px 13px}.nav button:hover{background:#ffffff28}
+main{max-width:1170px;margin:0 auto;padding:30px 26px 40px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.025em}h2{font-size:20px;letter-spacing:-.015em}h3{font-size:16px}p{line-height:1.5}
+.muted{color:var(--muted);font-size:14px}.label{color:var(--muted);font-size:14px;font-weight:500}.value{font-size:clamp(22px,3vw,30px);font-weight:750;letter-spacing:-.025em;overflow-wrap:anywhere}.detail{font-size:13px;color:var(--muted);line-height:1.5}.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.3;background:#edf1ee;color:#4d6359}.badge.good{background:#d4f4e4;color:#075d42}.badge.warn{background:#ffefce;color:#94600b}.badge.bad{background:#fee2e2;color:#a52020}
+.login-wrap{display:grid;place-items:center;min-height:calc(100vh - 175px);padding:16px 0 40px}.login{max-width:450px;width:100%;padding:32px}.login h1{margin-bottom:10px}.login .intro{margin-bottom:24px}.field{display:grid;gap:7px;margin-bottom:16px}.field label{font-size:14px;font-weight:700}.field input{width:100%;padding:12px 13px;border:1px solid #baccc0;border-radius:9px;color:#15372b;background:#fff;min-width:0}.field input:focus{border-color:#248d6a;outline:2px solid #c9efdd}.primary{border:0;background:var(--green);color:white;font-weight:700;border-radius:9px;padding:12px 17px}.primary:hover:not(:disabled){background:#05523e}.secondary{border:1px solid #b9cec1;background:#fff;color:#21553f;font-weight:700;border-radius:9px;padding:11px 15px}.secondary:hover:not(:disabled){background:#f0f7f3}.wide{width:100%}.message{padding:11px 12px;background:#e9f3ee;border-radius:9px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.message:empty{display:none}.message.bad{background:#feeaea;color:#9c2525}.message.warn{background:#fff1d6;color:#80520e}.login .message{margin:14px 0}.link{display:inline-block;color:var(--green);font-size:14px;margin-top:18px;text-decoration:none}.link:hover{text-decoration:underline}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}.heading .muted{margin-top:7px}.status-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:15px 18px}.status-bar .detail{text-align:right}.status-bar .badge{margin-right:8px}.main-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}.stack{display:grid;gap:18px}
+.fill-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.fill-value{font-size:clamp(44px,7vw,68px);font-weight:800;letter-spacing:-.06em;margin:18px 0 8px}.track{position:relative;background:#e6eee8;border-radius:12px;overflow:hidden;height:14px;margin:15px 0}.bar{background:#059669;height:100%;width:0;transition:width .35s ease,background-color .2s}.fill-details{display:grid;gap:6px;margin-top:9px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid #e1eae3;border-radius:12px;background:#f9fcfa;min-width:0}.metric .value{margin:8px 0 4px}.metric .detail{margin-top:4px}.metric .label{font-size:13px}
+.settings h2{margin-bottom:6px}.section{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}.section h3{margin-bottom:14px}.rules-summary{display:grid;gap:7px;margin:14px 0 16px}.radio-group{display:grid;gap:9px}.opt{position:relative;display:flex;align-items:center;gap:11px;border:1px solid #d5e2d9;border-radius:10px;padding:12px;cursor:pointer;background:white}.opt:has(input:checked){border-color:#259774;background:#e8f6ef;box-shadow:0 0 0 1px #259774}.opt input{width:17px;height:17px;accent-color:#087a59;flex:none}.opt strong{display:block;font-size:14px;margin-bottom:3px}.opt small{display:block;font-size:12px;line-height:1.45;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.actions .primary{flex:1}.applied{border:1px solid #d9e8de;background:#f7faf8;padding:14px 15px;border-radius:11px;margin-top:18px;display:grid;gap:8px}.applied .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}.applied .row span:first-child{color:var(--muted)}.applied .row strong{text-align:right}.settings .message{margin-top:13px}
+footer{text-align:center;color:#698176;font-size:12px;padding:10px 20px 26px}
+@media(max-width:760px){main{padding:20px 14px 30px}.top{padding:14px;gap:10px}.brand strong{font-size:16px}.brand small{font-size:11px}.brand-icon{width:36px;height:36px}.nav{gap:9px}.nav a{font-size:12px}.nav button{font-size:12px;padding:8px}.main-grid{grid-template-columns:1fr;gap:14px}.stack{gap:14px}.card{padding:17px}.login{padding:23px}.status-bar .detail{text-align:left}.grid2{gap:9px}.metric{padding:13px}.heading{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">SB</div><div><strong>Smart Urban Waste Bin</strong><small>Pentadbir · Bin 01</small></div></div>
+    <nav class="nav" aria-label="Navigasi"><a href="./index.html">Pemantauan awam</a><button id="logout" type="button" hidden>Log keluar</button></nav>
+  </div>
+</header>
+<main>
+  <section id="loginView" class="login-wrap">
+    <div class="card login">
+      <h1>Log masuk pentadbir</h1>
+      <p class="muted intro">Gunakan akaun pentadbir Firebase untuk mengurus tetapan Bin 01.</p>
+      <form id="loginForm">
+        <div class="field"><label for="email">E-mel</label><input type="email" id="email" autocomplete="username" required placeholder="E-mel pentadbir"></div>
+        <div class="field"><label for="password">Kata laluan</label><input type="password" id="password" autocomplete="current-password" required placeholder="Kata laluan Firebase"></div>
+        <button id="loginButton" class="primary wide" disabled type="submit">Log masuk</button>
+        <p id="loginMessage" class="message" role="status" aria-live="polite">Memuatkan sambungan Firebase…</p>
+      </form>
+      <a class="link" href="./index.html">Kembali ke pemantauan awam</a>
+    </div>
+  </section>
+  <section id="dashboard" hidden>
+    <div class="heading">
+      <div><h1>Pengurusan Bin 01</h1><p class="muted" id="account">Pentadbir</p></div>
+      <span class="badge" id="dbState">Menyambung Firebase</span>
+    </div>
+    <div class="card status-bar">
+      <div><span id="dataState" class="badge">Menunggu data</span><span class="detail" id="source">Sumber: —</span></div>
+      <div class="detail" id="updated">Kemas kini terakhir: —</div>
+    </div>
+    <div class="main-grid">
+      <div class="stack">
+        <section class="card">
+          <div class="fill-head"><h2>Tahap kepenuhan</h2><span class="badge" id="binState">MENUNGGU DATA</span></div>
+          <div id="fill" class="fill-value">—%</div>
+          <div id="fillTrack" class="track" role="progressbar" aria-label="Tahap kepenuhan" aria-valuemin="0" aria-valuemax="100"><div id="fillBar" class="bar"></div></div>
+          <div class="fill-details">
+            <p class="detail" id="fillDistance">Jarak sensor: —</p>
+            <p class="detail" id="appliedThreshold">Ambang digunakan ESP32: —</p>
+          </div>
+        </section>
+        <section class="card">
+          <h2 style="margin-bottom:14px">Bacaan sensor dan output</h2>
+          <div class="grid2">
+            <div class="metric"><div class="label">Suhu</div><div class="value" id="temperature">—</div><div class="detail">DHT22</div></div>
+            <div class="metric"><div class="label">Kelembapan</div><div class="value" id="humidity">—</div><div class="detail">DHT22</div></div>
+            <div class="metric"><div class="label">Bacaan gas</div><div class="value" id="gas">—</div><div class="detail">ADC mentah (0–4095)</div></div>
+            <div class="metric"><div class="label">Pengesan kehadiran</div><div class="value" id="presence">—</div><div class="detail" id="presenceDistance">Jarak: —</div></div>
+            <div class="metric"><div class="label">Status penutup</div><div class="value" id="lid">—</div><div class="detail" id="servo">Servo: —</div></div>
+            <div class="metric"><div class="label">Sistem amaran</div><div class="value" id="alert">—</div><div class="detail" id="buzzer">Buzzer: —</div></div>
+          </div>
+        </section>
+      </div>
+      <section class="card settings">
+        <h2>Tetapan dan kawalan</h2>
+        <p class="muted">Ubah nilai dalam Firebase. ESP32 akan menggunakan tetapan baharu apabila diterima.</p>
+        <form id="settingsForm">
+          <div class="section">
+            <h3>Ambang kepenuhan</h3>
+            <div class="grid2">
+              <div class="field"><label for="warningPct">Amaran (%)</label><input id="warningPct" type="number" inputmode="numeric" min="1" max="99" step="1" required disabled></div>
+              <div class="field"><label for="fullPct">Penuh (%)</label><input id="fullPct" type="number" inputmode="numeric" min="2" max="100" step="1" required disabled></div>
+            </div>
+            <p class="detail">Ambang amaran mesti lebih rendah daripada ambang penuh. Julat 1–100%.</p>
+          </div>
+          <div class="section">
+            <h3>Mod penutup</h3>
+            <div class="radio-group" role="group" aria-label="Mod penutup">
+              <label class="opt"><input type="radio" name="mode" value="AUTO" required disabled><span><strong>Automatik (AUTO)</strong><small>Penutup mengikut pengesanan objek.</small></span></label>
+              <label class="opt"><input type="radio" name="mode" value="OPEN" disabled><span><strong>Buka (OPEN)</strong><small>Kekalkan penutup terbuka sehingga mod ditukar.</small></span></label>
+              <label class="opt"><input type="radio" name="mode" value="CLOSE" disabled><span><strong>Tutup jika laluan bebas (CLOSE)</strong><small>Perlindungan objek kekal aktif; penutup tidak dipaksa menutup.</small></span></label>
+            </div>
+            <p class="detail" style="margin-top:11px">Pilih AUTO semula selepas pengujian manual.</p>
+          </div>
+          <div class="actions"><button id="save" class="primary" type="submit" disabled>Simpan &amp; hantar</button><button id="reset" class="secondary" type="button" disabled>Muat semula tetapan</button></div>
+          <p id="writeMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+        <section class="applied" aria-label="Pengesahan tetapan">
+          <span id="applyState" class="badge">Menunggu tetapan</span>
+          <div class="row"><span>Tetapan dalam Firebase</span><strong id="desired">—</strong></div>
+          <div class="row"><span>Tetapan diterima ESP32</span><strong id="applied">—</strong></div>
+          <div class="row"><span>Mod sebenar ESP32</span><strong id="actualMode">—</strong></div>
+          <p class="detail" id="syncHelp">Status ini berdasarkan data yang dihantar semula oleh ESP32.</p>
+        </section>
+      </section>
+    </div>
+  </section>
+</main>
+<footer>Final Year Project (FYP) · Universiti Tun Hussein Onn Malaysia (UTHM) · ESP32 &amp; Firebase</footer>
+<noscript><p style="padding:20px">Aktifkan JavaScript untuk menggunakan aplikasi pentadbir.</p></noscript>
+<script type="module">
+const cfg = {
+  apiKey: "AIzaSyA6wNPM6b5dXJHk7LyFAOIoo2SFdRG74cQ",
+  authDomain: "smart-bin-fyp-a9654.firebaseapp.com",
+  projectId: "smart-bin-fyp-a9654",
+  databaseURL: "https://smart-bin-fyp-a9654-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+// UID awam untuk pengasingan paparan. Firebase Security Rules menguatkuasakan akses sebenar.
+const ADMIN_UID = "QIz6id3DU8NQJk8vrzLIaxQnZx12";
+const BASE = "bins/bin01";
+const FRESH_MS = 60000;
+const $ = id => document.getElementById(id);
+const inputs = [...$("settingsForm").querySelectorAll("input")];
+const modes = new Set(["AUTO","OPEN","CLOSE"]);
+const modeLabel = m => ({AUTO:"AUTO",OPEN:"OPEN",CLOSE:"CLOSE"})[m] || "—";
+const number = (v,dp=0,unit="") => typeof v==="number" && Number.isFinite(v) ? v.toFixed(dp)+unit : "—";
+const show = (id,v) => $(id).textContent=v ?? "—";
+function badge(id, label, tone="") { $(id).className="badge"+(tone?" "+tone:""); show(id,label); }
+function message(id,label,tone=""){ $(id).className="message"+(tone?" "+tone:""); show(id,label); }
+const valid = s => s && typeof s.warningPct==="number" && typeof s.fullPct==="number" &&
+  Number.isFinite(s.warningPct) && Number.isFinite(s.fullPct) &&
+  s.warningPct>0 && s.fullPct<=100 && s.warningPct<s.fullPct && modes.has(s.mode);
+const same=(a,b)=>valid(a)&&valid(b)&&Math.abs(a.warningPct-b.warningPct)<.001&&Math.abs(a.fullPct-b.fullPct)<.001&&a.mode===b.mode;
+const short=s=>valid(s)?s.warningPct+"% / "+s.fullPct+"% · "+s.mode:"—";
+const state={authorized:false,authReady:false,connected:false,offset:0,telemetry:null,remote:null,baseline:null,dirty:false,saving:false,settingsLoaded:false,settingsError:false,telemetryError:false,version:0,pending:null,unsubs:[]};
+let app,auth,db,signIn,signOut,onAuth,onValue,dbRef,runTransaction;
+function resetState(){
+  state.unsubs.splice(0).forEach(unsub=>unsub());
+  Object.assign(state,{connected:false,offset:0,telemetry:null,remote:null,baseline:null,dirty:false,saving:false,settingsLoaded:false,settingsError:false,telemetryError:false,pending:null});
+  state.version++;
+  $("warningPct").value=""; $("fullPct").value=""; inputs.filter(x=>x.type==="radio").forEach(x=>x.checked=false);
+  message("writeMessage","");
+}
+function now(){return Date.now()+state.offset}
+function fresh(){
+  const t=state.telemetry?.updatedAt;
+  return state.connected&&!state.telemetryError&&typeof t==="number"&&Number.isFinite(t)&&t>0&&now()-t>=-5000&&now()-t<=FRESH_MS;
+}
+function syncFields(s) {
+  state.baseline=valid(s)?{warningPct:s.warningPct,fullPct:s.fullPct,mode:s.mode}:null;
+  $("warningPct").value=state.baseline?.warningPct??"";
+  $("fullPct").value=state.baseline?.fullPct??"";
+  inputs.filter(x=>x.type==="radio").forEach(x=>x.checked=x.value===state.baseline?.mode);
+  state.dirty=false;
+}
+function formSettings(){
+  return {warningPct:$("warningPct").valueAsNumber,fullPct:$("fullPct").valueAsNumber,mode:inputs.find(x=>x.type==="radio"&&x.checked)?.value};
+}
+function validForm(s){return valid(s)&&Number.isInteger(s.warningPct)&&Number.isInteger(s.fullPct);}
+function canEdit(){return state.authorized&&state.settingsLoaded&&!state.settingsError&&state.connected&&fresh()&&valid(state.remote)&&!state.saving;}
+function render(){
+  if(!state.authorized)return;
+  const t=state.telemetry||{};
+  const f=Number.isFinite(t.fillPercent)&&t.valid!==false&&t.fillPercent>=0&&t.fillPercent<=100?t.fillPercent:null;
+  badge("dbState",state.connected?"Firebase disambungkan":"Firebase terputus",state.connected?"good":"bad");
+  if(state.telemetryError) badge("dataState","GAGAL MEMBACA DATA","bad");
+  else if(fresh()) badge("dataState","DATA MASA NYATA","good");
+  else if(state.telemetry) badge("dataState","DATA TIDAK TERKINI","warn");
+  else badge("dataState","MENUNGGU DATA");
+  show("source","Sumber: "+(t.source==="wokwi"?"Simulasi Wokwi":t.source?"Peranti ESP32":"—"));
+  const time=typeof t.updatedAt==="number"&&Number.isFinite(t.updatedAt)&&t.updatedAt>0&&t.updatedAt<8640000000000000?
+    new Intl.DateTimeFormat("ms-MY",{dateStyle:"short",timeStyle:"medium",timeZone:"Asia/Kuala_Lumpur"}).format(new Date(t.updatedAt)):"—";
+  show("updated","Kemas kini terakhir: "+time);
+  show("fill",f===null?"—%":number(f,1,"%"));
+  $("fillBar").style.width=(f??0)+"%";
+  if(f===null) $("fillTrack").removeAttribute("aria-valuenow"); else $("fillTrack").setAttribute("aria-valuenow",String(f));
+  const status=typeof t.status==="string"?t.status:f===null?"MENUNGGU DATA":"—";
+  const tone=status==="PENUH"?"bad":status==="HAMPIR PENUH"?"warn":status==="KOSONG"||status==="BELUM HAMPIR PENUH"?"good":status==="BACAAN TIDAK SAH"?"bad":"";
+  badge("binState",status,tone);
+  $("fillBar").style.background=tone==="bad"?"#dc2626":tone==="warn"?"#e7a126":"#059669";
+  show("fillDistance","Jarak sensor: "+number(t.fillDistanceCm,2," cm"));
+  show("appliedThreshold","Ambang digunakan ESP32: "+(valid(t.appliedSettings)?t.appliedSettings.warningPct+"% amaran · "+t.appliedSettings.fullPct+"% penuh":"—"));
+  show("temperature",t.dhtValid===false?"—":number(t.temperatureC,1," °C"));
+  show("humidity",t.dhtValid===false?"—":number(t.humidityPercent,1,"%"));
+  show("gas",number(t.gasAdc));
+  show("presence",t.presenceClear===true?"BEBAS":t.presenceClear===false?"TERHALANG / RALAT":"—");
+  show("presenceDistance","Jarak: "+number(t.presenceDistanceCm,2," cm"));
+  show("lid",typeof t.lidStatus==="string"?t.lidStatus:"—");
+  show("servo","Servo: "+(t.servoReady===true?"sedia":t.servoReady===false?"ralat":"—"));
+  show("alert",typeof t.alertStatus==="string"?t.alertStatus:"—");
+  show("buzzer","Buzzer: "+(t.buzzerReady===true?"sedia":t.buzzerReady===false?"ralat":"—"));
+  show("desired",short(state.remote));show("applied",short(t.appliedSettings));show("actualMode",modeLabel(t.appliedSettings?.mode));
+  if(state.settingsError) badge("applyState","GAGAL MEMBACA TETAPAN","bad");
+  else if(!state.settingsLoaded) badge("applyState","MENUNGGU TETAPAN");
+  else if(!valid(state.remote)) badge("applyState","TETAPAN TIDAK SAH / TIADA","bad");
+  else if(state.saving) badge("applyState","MENUNGGU FIREBASE","warn");
+  else if(!fresh()) badge("applyState","PERANTI BELUM DISAHKAN","warn");
+  else if(same(state.remote,t.appliedSettings)&&(!state.pending||!same(state.pending.target,state.remote)||t.updatedAt>state.pending.previousAt)){
+    badge("applyState","TETAPAN DISAHKAN ESP32","good");
+    if(state.pending&&same(state.remote,state.pending.target)) {
+      state.pending=null;message("writeMessage","Tetapan baharu diterima ESP32.");
+    }
+  } else badge("applyState","MENUNGGU ESP32","warn");
+  const conflict=state.dirty&&!same(state.baseline,state.remote);
+  const edit=canEdit();
+  inputs.forEach(x=>x.disabled=!edit);
+  $("save").disabled=!edit||!state.dirty||conflict;
+  $("reset").disabled=!state.authorized||!state.settingsLoaded||!valid(state.remote)||state.saving;
+  $("save").textContent=state.saving?"Menunggu Firebase…":"Simpan & hantar";
+  show("syncHelp",state.settingsError?"Semak Security Rules / kebenaran akaun admin.":!valid(state.remote)&&state.settingsLoaded?"Semak bins/bin01/settings dalam Firebase Console.":!fresh()?"Jalankan Wokwi dan tunggu data masa nyata sebelum mengubah tetapan.":conflict?"Tetapan telah berubah di Firebase. Muat semula tetapan sebelum menyimpan.":"Pengesahan menggunakan appliedSettings dan masa data terkini; status penutup ialah laporan ESP32, bukan pengesahan mekanikal.");
+}
+function attach(){
+  const generation=state.version;
+  function listen(path,receive,fail){
+    const unsub=onValue(dbRef(db,path), snap=>{if(state.authorized&&state.version===generation){receive(snap.val());render();}},()=>{if(state.authorized&&state.version===generation){if(fail)fail();render();}});
+    state.unsubs.push(unsub);
+  }
+  listen(".info/connected",v=>{state.connected=v===true;});
+  listen(".info/serverTimeOffset",v=>{if(Number.isFinite(v))state.offset=v;});
+  listen(BASE+"/telemetry",v=>{state.telemetry=v;state.telemetryError=false;},()=>{state.telemetryError=true;});
+  listen(BASE+"/settings",v=>{
+    state.settingsLoaded=true;state.settingsError=false;state.remote=v;
+    if(!state.dirty&&!state.saving)syncFields(v);
+  },()=>{state.settingsError=true;state.settingsLoaded=true;});
+}
+$("settingsForm").addEventListener("input",()=>{
+  state.dirty=!same(formSettings(),state.baseline);
+  if(!state.dirty&&valid(state.remote))syncFields(state.remote);
+  if(!state.saving)message("writeMessage",state.dirty?"Perubahan belum disimpan.":"");
+  render();
+});
+$("reset").addEventListener("click",()=>{syncFields(state.remote);message("writeMessage","Tetapan Firebase dimuat semula.");render();});
+$("settingsForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const target=formSettings();
+  if(!canEdit()||!state.dirty)return;
+  if(!validForm(target)){message("writeMessage","Masukkan nombor bulat: 1 ≤ ambang amaran < ambang penuh ≤ 100.","bad");return;}
+  if(!same(state.baseline,state.remote)){message("writeMessage","Tetapan berubah. Muat semula sebelum menyimpan.","warn");return;}
+  const generation=state.version, baseline={...state.baseline}, oldAt=state.telemetry?.updatedAt||0;
+  state.saving=true;message("writeMessage","Menghantar tetapan kepada Firebase…");render();
+  try {
+    // Transaksi pada settings sahaja; tidak menyentuh telemetry.
+    const result=await runTransaction(dbRef(db,BASE+"/settings"),current=>{
+      // Abort jika data telah diubah oleh sesi pentadbir lain.
+      if(current===null||!same(current,baseline))return;
+      return {warningPct:target.warningPct,fullPct:target.fullPct,mode:target.mode};
+    },{applyLocally:false});
+    if(!state.authorized||state.version!==generation)return;
+    if(!result.committed) {
+      state.remote=result.snapshot.val();
+      message("writeMessage","Tetapan tidak disimpan kerana data Firebase telah berubah. Muat semula dahulu.","warn");
+    } else {
+      state.remote=result.snapshot.val();syncFields(state.remote);
+      state.pending={target:{...target},previousAt:oldAt};
+      message("writeMessage","Berjaya disimpan di Firebase. Menunggu laporan tetapan daripada ESP32.");
+    }
+  } catch (_) {
+    if(state.authorized&&state.version===generation) message("writeMessage","Gagal menyimpan tetapan. Semak sambungan, kebenaran admin dan Security Rules.","bad");
+  } finally {if(state.version===generation){state.saving=false;render();}}
+});
+function authMessage(error){
+  const c=error?.code||"";
+  if(c==="auth/network-request-failed")return"Sambungan ke Firebase gagal. Semak internet dan cuba lagi.";
+  if(c==="auth/too-many-requests")return"Terlalu banyak percubaan. Tunggu sebelum cuba lagi.";
+  if(c==="auth/user-disabled")return"Akaun ini dinyahaktifkan.";
+  if(c==="auth/operation-not-allowed")return"Log masuk e-mel/kata laluan belum diaktifkan.";
+  if(c==="auth/invalid-api-key")return"Konfigurasi Firebase tidak sah.";
+  return"Log masuk gagal. Semak e-mel dan kata laluan akaun pentadbir.";
+}
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!state.authReady)return;
+  const pass=$("password").value, email=$("email").value.trim();
+  $("loginButton").disabled=true;message("loginMessage","Menyemak akaun…");
+  try{await signIn(auth,email,pass);}
+  catch(error){message("loginMessage",authMessage(error),"bad");}
+  finally{$("password").value="";$("loginButton").disabled=!state.authReady;}
+});
+$("logout").addEventListener("click",async()=>{
+  // Logout tidak mengubah tetapan peranti.
+  if(state.saving){message("writeMessage","Tunggu pengesahan simpanan sebelum log keluar.","warn");return;}
+  try{await signOut(auth);}catch(_){message("writeMessage","Log keluar gagal. Cuba lagi.","bad");}
+});
+try {
+  const version="13.5.1";
+  const root="https://www.gstatic.com/firebasejs/"+version+"/";
+  const [a,b,c]=await Promise.all([import(root+"firebase-app.js"),import(root+"firebase-auth.js"),import(root+"firebase-database.js")]);
+  app=a.initializeApp(cfg,"smart-bin-admin");
+  auth=b.initializeAuth(app,{persistence:b.browserSessionPersistence});
+  db=c.getDatabase(app);
+  signIn=b.signInWithEmailAndPassword;signOut=b.signOut;onAuth=b.onAuthStateChanged;
+  onValue=c.onValue;dbRef=c.ref;runTransaction=c.runTransaction;
+  let rejected=false;
+  onAuth(auth,async user=>{
+    state.authorized=false;resetState();
+    $("dashboard").hidden=true;$("loginView").hidden=false;$("logout").hidden=true;
+    if(user&&user.uid!==ADMIN_UID){
+      rejected=true;state.authReady=false;$("loginButton").disabled=true;
+      message("loginMessage","Akaun ini bukan pentadbir Bin 01. Gunakan akaun admin Firebase.","bad");
+      try{await signOut(auth);}catch(_){message("loginMessage","Akaun ditolak. Muat semula halaman untuk log masuk semula.","bad");}
+      return;
+    }
+    state.authReady=true;$("loginButton").disabled=false;
+    if(!user){
+      if(!rejected)message("loginMessage","");
+      rejected=false;return;
+    }
+    rejected=false;state.authorized=true;
+    message("loginMessage","");$("password").value="";
+    show("account","Pentadbir: "+(user.email||"Bin 01"));
+    $("loginView").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
+    attach();render();
+  },()=>{message("loginMessage","Gagal menyemak sesi. Muat semula halaman.","bad");});
+  setInterval(render,1000);
+}catch(_){message("loginMessage","Tidak dapat memuatkan Firebase. Semak sambungan internet dan muat semula halaman.","bad");}
+</script>
+</body>
+</html>
